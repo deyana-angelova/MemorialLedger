@@ -18,7 +18,7 @@
            th:classappend="${active == 'additional-services'} ? 'active'">
             Additional Services
         </a>
-        <a href="#" th:classappend="${active == 'production'} ? 'active'">Production</a>
+        <a th:href="@{/production}" th:classappend="${active == 'production'} ? 'active'">Production</a>
         <a href="#" th:classappend="${active == 'deliveries'} ? 'active'">Deliveries</a>
         <a href="#" th:classappend="${active == 'invoices'} ? 'active'">Invoices</a>
         <a href="#" th:classappend="${active == 'reports'} ? 'active'">Reports</a>

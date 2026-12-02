@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Production</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<div class="app">
+
+    <aside th:replace="~{fragments/layout :: sidebar('production')}"></aside>
+
+    <main class="content">
+        <header class="topbar">
+            <h1 class="title-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="5" height="16" rx="1"/>
+                    <rect x="9.5" y="4" width="5" height="10" rx="1"/>
+                    <rect x="16" y="4" width="5" height="13" rx="1"/>
+                </svg>
+                Production
+            </h1>
+        </header>
+
+        <div class="board">
+            <section class="column" th:each="col : ${board}" th:classappend="'col-' + ${col.key}">
+                <div class="column-head">
+                    <span th:text="${col.key.displayName}">Status</span>
+                    <b th:text="${#lists.size(col.value)}">0</b>
+                </div>
+
+                <div class="pcard" th:each="o : ${col.value}">
+                    <div class="pcard-top">
+                        <strong th:text="${o.client?.name}">Client</strong>
+                        <a th:href="@{/orders/{id}/preview(id=${o.id})}">View</a>
+                    </div>
+
+                    <div class="pcard-line" th:text="${o.cemetery != null and !#strings.isEmpty(o.cemetery)} ? ${o.cemetery} : 'No cemetery'">Cemetery</div>
+
+                    <div class="pcard-line">
+                        <span th:if="${o.deadline != null}"
+                              th:classappend="${o.deadline.before(#dates.createToday()) and col.key.name() != 'Installed'} ? 'due-late'"
+                              th:text="'Due ' + ${#dates.format(o.deadline, 'dd MMM yyyy')}">Due</span>
+                        <span th:if="${o.deadline == null}" class="muted">No deadline</span>
+                        <span class="badge-late"
+                              th:if="${o.deadline != null and o.deadline.before(#dates.createToday()) and col.key.name() != 'Installed'}">Overdue</span>
+                    </div>
+
+                    <div class="pcard-actions">
+                        <form th:if="${col.key.name() != 'Ordered'}" method="post"
+                              th:action="@{/production/{id}/move(id=${o.id})}">
+                            <input type="hidden" name="dir" value="back">
+                            <button class="btn btn-light" type="submit" title="Move back">←</button>
+                        </form>
+                        <form th:if="${col.key.name() != 'Installed'}" method="post"
+                              th:action="@{/production/{id}/move(id=${o.id})}">
+                            <input type="hidden" name="dir" value="next">
+                            <button class="btn" type="submit" title="Move forward">Next →</button>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="empty" th:if="${#lists.isEmpty(col.value)}">Nothing here</p>
+            </section>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>
